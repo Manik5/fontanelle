@@ -1,7 +1,7 @@
 // Each build is installed as a whole, including the matching data snapshot.
 const PREFIX = 'fontanelle-' + self.registration.scope + '-';
-const CACHE = PREFIX + '1797428271574';
-const FILES = ["./","data/points.json","data/towns.json","manifest.json","icon.svg","icon-192.png","icon-512.png","assets/index-C3723qCH.js","assets/index-CtfdJuBo.css"];
+const CACHE = PREFIX + '__BUILD__';
+const FILES = __FILES__;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE)
