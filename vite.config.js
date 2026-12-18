@@ -7,7 +7,7 @@ import { accessSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 function serviceWorkerFiles() {
   return {
     name: 'service-worker-files',
-    apply: 'build',
+    apply: (_, { command, mode }) => command === 'build' && mode !== 'android',
     closeBundle() {
       const assets = readdirSync('dist/assets').map((name) => 'assets/' + name);
       const files = ['./', 'data/points.json', 'data/towns.json', 'manifest.json',

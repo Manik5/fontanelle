@@ -1,5 +1,6 @@
 node_modules
 dist
+/Fontanelle.apk
 *.tar
 *.tar.gz
 # Local settings and Supabase tool state.

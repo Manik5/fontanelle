@@ -10,6 +10,7 @@
   import Search from './Search.svelte';
   import Icon from './Icon.svelte';
 
+  const android = import.meta.env.MODE === 'android';
   let origin = $state.raw(null);
   let view = $state('home');
   let places = $state.raw([]);
@@ -170,7 +171,8 @@
   }
 
   async function share(place) {
-    const url = location.origin + location.pathname + placeHash(places, place);
+    const base = android ? 'https://manik5.github.io/fontanelle/' : location.origin + location.pathname;
+    const url = base + placeHash(places, place);
     if (navigator.share) {
       try {
         await navigator.share({ title: nameOf(place), url });
@@ -211,10 +213,13 @@
   }
 
   function keydown(event) {
-    if (event.key !== 'Escape' || event.defaultPrevented || info.open) return;
-    if (selected) select(null);
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (info.open) info.close();
+    else if (selected) select(null);
     else if (expanded) expanded = false;
     else if (!home) goHome();
+    else return;
+    event.preventDefault();
   }
 
   onMount(() => {
@@ -475,7 +480,9 @@
   {/if}
   <h3>{t.compass}</h3>
   <p>{t.compassHelp}</p>
-  <h3>{t.install}</h3>
-  <p>{t.instructions}</p>
+  {#if !android}
+    <h3>{t.install}</h3>
+    <p>{t.instructions}</p>
+  {/if}
   <a class="credit" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">{t.credit}</a>
 </dialog>

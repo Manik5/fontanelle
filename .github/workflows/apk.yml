@@ -1,0 +1,34 @@
+name: Android APK
+
+on:
+  push:
+    branches: [android-apk]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build a separately installable test APK
+        run: |
+          sed -i 's/package="io.github.manik5.fontanelle"/package="io.github.manik5.fontanelle.test"/
+                  s/android:name="\.MainActivity"/android:name="io.github.manik5.fontanelle.MainActivity"/
+                  s/android:label="Fontanelle"/android:label="Fontanelle Test"/' android/AndroidManifest.xml
+          openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj '/CN=Fontanelle Test' \
+            -keyout "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/cert.pem"
+          openssl pkcs8 -topk8 -nocrypt -outform DER -in "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/key.pk8"
+          android/build.sh "$RUNNER_TEMP/key.pk8" "$RUNNER_TEMP/cert.pem"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Fontanelle-Test
+          path: Fontanelle.apk
+          if-no-files-found: error
